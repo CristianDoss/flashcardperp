@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flashcards do Cristian</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Fonte Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #050608;
+      --bg-soft: #0b0e13;
+      --card: #12141c;
+      --card-soft: #171926;
+      --accent: #6c63ff;
+      --accent-soft: rgba(108, 99, 255, 0.18);
+      --text: #e7e9f4;
+      --muted: #9ca3c9;
+      --danger: #ff4b6a;
+      --border-soft: #202335;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.6);
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.28s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #191b2a 0, #050608 45%, #020308 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    #app {
+      display: flex;
+      width: 100%;
+      max-width: 1220px;
+      height: 100vh;
+      max-height: 760px;
+      margin: 14px;
+      background: rgba(5, 6, 12, 0.96);
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(108, 99, 255, 0.15);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(160deg, #050509 0, #050608 45%, #050509 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 16px;
+      gap: 12px;
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 4px;
+    }
+
+    .app-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 20%, #ffffff 0, #6c63ff 38%, #2f2b88 62%, #050608 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f7f7ff;
+      box-shadow: 0 0 22px rgba(108, 99, 255, 0.8);
+    }
+
+    .app-title-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-title-text strong {
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .app-title-text span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin: 4px 4px 2px;
+    }
+
+    .subjects-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .subject-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 9px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      transition: background var(--transition-fast), color var(--transition-fast), transform 0.1s ease-out, box-shadow 0.1s ease-out;
+    }
+
+    .subject-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .subject-item.active {
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(108, 99, 255, 0.12));
+      color: var(--text);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .subject-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subject-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(108, 99, 255, 0.9);
+    }
+
+    .subject-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subject-count {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sidebar-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .btn span.icon {
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(120deg, #6c63ff, #4f46e5);
+      color: #fefeff;
+      box-shadow: 0 12px 26px rgba(76, 70, 200, 0.62);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) translateZ(0);
+      box-shadow: 0 16px 36px rgba(76, 70, 200, 0.85);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: rgba(255, 75, 106, 0.12);
+      color: #ffb3c2;
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 75, 106, 0.22);
+      box-shadow: 0 0 0 1px rgba(255, 75, 106, 0.35);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 999px;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 18px 14px;
+      gap: 10px;
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .breadcrumbs-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .breadcrumbs-top span.current {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .breadcrumbs-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-main {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .subtitle-main {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .main-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: rgba(108, 99, 255, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(108, 99, 255, 0.42);
+    }
+
+    /* Folders row */
+    .folders-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-top: 4px;
+    }
+
+    .folder-pill {
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: rgba(8, 10, 18, 0.96);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--transition-fast), border var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .folder-pill span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .folder-pill.active {
+      background: rgba(108, 99, 255, 0.16);
+      border-color: rgba(108, 99, 255, 0.8);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .folder-pill-add {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+    }
+
+    .folder-pill-add:hover {
+      border-color: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Content area */
+    .content {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.3fr);
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, #171a2a 0, #10131d 36%, #050609 100%);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .panel-header h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .panel-header-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+    }
+
+    /* Cards grid */
+    .cards-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .flashcard-mini {
+      background: linear-gradient(150deg, #151827, #12141c);
+      border-radius: var(--radius-md);
+      padding: 8px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      min-height: 70px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border var(--transition-fast), background var(--transition-fast);
+    }
+
+    .flashcard-mini:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+      border-color: rgba(108, 99, 255, 0.65);
+      background: radial-gradient(circle at top left, rgba(108, 99, 255, 0.26), #12141c 40%, #050608 100%);
+    }
+
+    .flashcard-mini-title {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .flashcard-mini-text {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .flashcard-mini-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .flashcard-mini-tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(108, 99, 255, 0.14);
+      color: var(--accent);
+    }
+
+    .flashcard-mini-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--muted);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    /* Study panel */
+    .study-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .study-card-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px 8px;
+      perspective: 1100px;
+    }
+
+    .study-card {
+      width: 100%;
+      max-width: 360px;
+      height: 230px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s var(--transition-med);
+      border-radius: 16px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .study-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      border-radius: inherit;
+    }
+
+    .study-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: inherit;
+      padding: 14px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: radial-gradient(circle at top, #191c2c 0, #10131d 40%, #070912 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .study-face-back {
+      transform: rotateY(180deg);
+      background: radial-gradient(circle at bottom, #202339 0, #12141f 40%, #050609 100%);
+    }
+
+    .study-card.flipped .study-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .study-face-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .study-face-text {
+      flex: 1;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      overflow-y: auto;
+    }
+
+    .study-face-image {
+      max-height: 80px;
+      margin-top: 4px;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .study-face-image img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .study-face-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .study-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .study-controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .study-meta {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: radial-gradient(circle at top left, #191b2a 0, #050609 52%, #020206 100%);
+      border-radius: 22px;
+      padding: 16px 18px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9);
+      animation: modal-in 0.18s ease-out;
+    }
+
+    @keyframes modal-in {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(3, 4, 10, 0.96);
+      color: var(--text);
+      padding: 7px 9px;
+      font-size: 13px;
+      outline: none;
+      transition: border var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+      resize: vertical;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: rgba(108, 99, 255, 0.8);
+      background: rgba(6, 7, 16, 0.98);
+      box-shadow: 0 0 0 1px rgba(108, 99, 255, 0.4);
+    }
+
+    textarea {
+      min-height: 70px;
+      max-height: 220px;
+    }
+
+    input[type="file"] {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Empty states */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 20px 10px;
+    }
+
+    .empty-state span {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    /* Mobile */
+    @media (max-width: 880px) {
+      #app {
+        flex-direction: column;
+        height: 100vh;
+        max-height: none;
+        margin: 0;
+        border-radius: 0;
+      }
+
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 12px 12px 10px;
+        height: auto;
+        max-height: 230px;
+      }
+
+      .subjects-list {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 4px;
+      }
+
+      .subject-item {
+        min-width: 150px;
+      }
+
+      .main {
+        padding: 10px 12px 10px;
+      }
+
+      .content {
+        grid-template-columns: 1fr;
+        grid-auto-rows: minmax(0, auto);
+      }
+
+      .panel {
+        min-height: 200px;
+      }
+
+      .study-card {
+        height: 210px;
+      }
+
+      .modal {
+        max-width: 96%;
+        margin: 0 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="app-title">
+        <div class="app-logo">C</div>
+        <div class="app-title-text">
+          <strong>Flashcards do Cristian</strong>
+          <span>Seu app privado de estudo</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section-title">Matérias</div>
+      <div class="subjects-list" id="subjectsList"></div>
+
+      <div class="sidebar-actions">
+        <button class="btn btn-primary btn-sm" id="btnAddSubject">
+          <span class="icon">＋</span>
+          Matéria
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btnRenameSubject">
+          Renomear
+        </button>
+        <button class="btn btn-danger btn-sm" id="btnDeleteSubject">
+          Del
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="main-header">
+        <div class="breadcrumbs">
+          <div class="breadcrumbs-top">
+            <span>Organização</span>
+            <span>·</span>
+            <span class="current" id="breadcrumbSubject">Sem matéria</span>
+            <span>›</span>
+            <span id="breadcrumbFolder">Sem pasta</span>
+          </div>
+          <div class="breadcrumbs-bottom">
+            <div class="title-main" id="mainTitle">Selecione ou crie uma matéria</div>
+            <div class="subtitle-main" id="mainSubtitle">
+              Organize seus flashcards por matéria, tema e treine com flip 3D.
+            </div>
+          </div>
+        </div>
+        <div class="main-header-actions">
+          <div class="pill" id="pillStats">0 matérias · 0 pastas · 0 cards</div>
+        </div>
+      </header>
+
+      <div class="folders-row" id="foldersRow"></div>
+
+      <section class="content">
+        <!-- Cards panel -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Flashcards</h2>
+              <div class="panel-header-sub" id="cardsPanelSubtitle">Crie cards para o tema selecionado.</div>
+            </div>
+            <div>
+              <button class="btn btn-primary btn-sm" id="btnNewCard">
+                <span class="icon">＋</span> Novo card
+              </button>
+            </div>
+          </div>
+          <div class="cards-grid" id="cardsGrid"></div>
+        </section>
+
+        <!-- Study panel -->
+        <section class="panel study-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Estudo</h2>
+              <div class="panel-header-sub" id="studyPanelSubtitle">
+                Entre no modo de foco para revisar seus cards.
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-ghost btn-sm" id="btnShuffleCards">Embaralhar</button>
+            </div>
+          </div>
+
+          <div class="study-card-wrapper">
+            <div class="study-card" id="studyCard">
+              <div class="study-card-inner">
+                <div class="study-face study-face-front">
+                  <div class="study-face-label">Frente · Pergunta</div>
+                  <div class="study-face-text" id="studyFrontText">Nenhum card disponível.</div>
+                  <div class="study-face-image" id="studyFrontImage" style="display:none;">
+                    <img src="" alt="Imagem do flashcard" />
+                  </div>
+                  <div class="study-face-footer">
+                    <span id="studyCounter">0 / 0</span>
+                    <span id="studyFolderName">Selecione uma pasta</span>
+                  </div>
+                </div>
+                <div class="study-face study-face-back">
+                  <div class="study-face-label">Verso · Resposta</div>
+                  <div class="study-face-text" id="studyBackText">Crie alguns cards para começar.</div>
+                  <div class="study-face-image" id="studyBackImage" style="display:none;">
+                    <img src="" alt="Imagem do flashcard" />
+                  </div>
+                  <div class="study-face-footer">
+                    <span id="studyStats">Revisto 0x · Lembrado 0x</span>
+                    <span>Modo estudo</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="study-controls">
+            <div class="study-controls-row">
+              <button class="btn btn-ghost btn-sm" id="btnFlipCard">
+                Flip / Virar
+              </button>
+            </div>
+            <div class="study-controls-row">
+              <button class="btn btn-danger btn-sm" id="btnDontRemember">
+                Não lembrei
+              </button>
+              <button class="btn btn-primary btn-sm" id="btnRemember">
+                Lembrei
+              </button>
+            </div>
+            <div class="study-meta" id="studyMeta">
+              Comece escolhendo uma pasta com cards para estudar.
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modalTitle">Novo flashcard</div>
+          <div class="modal-subtitle" id="modalSubtitle">
+            Preencha os campos abaixo para criar ou editar um card.
+          </div>
+        </div>
+        <button class="icon-btn" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label for="cardFront">Frente (pergunta)</label>
+          <textarea id="cardFront" placeholder="Ex.: Mecanismo de ação dos IECA..."></textarea>
+        </div>
+        <div>
+          <label for="cardBack">Verso (resposta)</label>
+          <textarea id="cardBack" placeholder="Ex.: Inibem a enzima conversora de angiotensina..."></textarea>
+        </div>
+        <div>
+          <label for="cardImage">Imagem (opcional)</label>
+          <input type="file" id="cardImage" accept="image/*" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="modalCancelBtn">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="modalSaveBtn">Salvar card</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------ Estado & armazenamento ----------------------
+    const STORAGE_KEY = "flashcardsAppData_v1";
+
+    let appData = {
+      subjects: [],
+    };
+
+    let selectedSubjectId = null;
+    let selectedFolderId = null;
+
+    let studyOrder = [];
+    let studyIndex = 0;
+    let studyFlipped = false;
+
+    let editingCard = null; // { subjectId, folderId, cardId }
+
+    function generateId(prefix = "id") {
+      return prefix + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error("Erro ao salvar:", e);
+        alert("Não foi possível salvar os dados (talvez limite do navegador).");
+      }
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        createInitialExampleData();
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.subjects) {
+          appData = parsed;
+        } else {
+          createInitialExampleData();
+        }
+      } catch (e) {
+        console.error("Erro ao carregar dados:", e);
+        createInitialExampleData();
+      }
+    }
+
+    function createInitialExampleData() {
+      const subjectId = generateId("subj");
+      const folderId = generateId("fold");
+      const now = Date.now();
+
+      appData = {
+        subjects: [
+          {
+            id: subjectId,
+            name: "Farmacologia",
+            folders: [
+              {
+                id: folderId,
+                name: "HAS",
+                cards: [
+                  {
+                    id: generateId("card"),
+                    front: "Qual é o mecanismo de ação dos IECA na HAS?",
+                    back: "Inibem a enzima conversora de angiotensina, reduzindo a formação de angiotensina II e aumentando bradicinina, levando à vasodilatação e queda da pressão arterial.",
+                    image: null,
+                    createdAt: now,
+                    timesReviewed: 0,
+                    timesRemembered: 0,
+                  },
+                  {
+                    id: generateId("card"),
+                    front: "Efeito adverso clássico dos IECA que pode motivar troca para BRA?",
+                    back: "Tosse seca persistente, relacionada ao aumento de bradicinina.",
+                    image: null,
+                    createdAt: now,
+                    timesReviewed: 0,
+                    timesRemembered: 0,
+                  },
+                  {
+                    id: generateId("card"),
+                    front: "Contraindicação importante dos IECA na gestação?",
+                    back: "São contraindicados, principalmente no 2º e 3º trimestres, por risco de malformações fetais e lesão renal fetal.",
+                    image: null,
+                    createdAt: now,
+                    timesReviewed: 0,
+                    timesRemembered: 0,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      selectedSubjectId = subjectId;
+      selectedFolderId = folderId;
+      saveData();
+    }
+
+    // ------------------ Helpers ---------------------------
+    function findSubject(subjectId) {
+      return appData.subjects.find(s => s.id === subjectId) || null;
+    }
+
+    function findFolder(subject, folderId) {
+      if (!subject) return null;
+      return subject.folders.find(f => f.id === folderId) || null;
+    }
+
+    function getCurrentSubject() {
+      if (!selectedSubjectId) return null;
+      return findSubject(selectedSubjectId);
+    }
+
+    function getCurrentFolder() {
+      const subject = getCurrentSubject();
+      if (!subject || !selectedFolderId) return null;
+      return findFolder(subject, selectedFolderId);
+    }
+
+    // ------------------ Render ---------------------------
+
+    function renderSubjects() {
+      const list = document.getElementById("subjectsList");
+      list.innerHTML = "";
+
+      if (appData.subjects.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = "Nenhuma matéria ainda.<span>Clique em “Matéria” para criar a primeira.</span>";
+        list.appendChild(empty);
+        return;
+      }
+
+      appData.subjects.forEach(subject => {
+        const totalCards = subject.folders.reduce((sum, f) => sum + f.cards.length, 0);
+        const item = document.createElement("div");
+        item.className = "subject-item" + (subject.id === selectedSubjectId ? " active" : "");
+        item.dataset.id = subject.id;
+
+        const main = document.createElement("div");
+        main.className = "subject-main";
+
+        const dot = document.createElement("div");
+        dot.className = "subject-dot";
+
+        const name = document.createElement("div");
+        name.className = "subject-name";
+        name.textContent = subject.name;
+
+        main.appendChild(dot);
+        main.appendChild(name);
+
+        const count = document.createElement("div");
+        count.className = "subject-count";
+        count.textContent = totalCards + " cards";
+
+        item.appendChild(main);
+        item.appendChild(count);
+
+        item.addEventListener("click", () => {
+          selectedSubjectId = subject.id;
+          const firstFolder = subject.folders[0];
+          selectedFolderId = firstFolder ? firstFolder.id : null;
+          resetStudyForCurrentFolder();
+          renderAll();
+        });
+
+        list.appendChild(item);
+      });
+    }
+
+    function renderFoldersRow() {
+      const row = document.getElementById("foldersRow");
+      row.innerHTML = "";
+
+      const subject = getCurrentSubject();
+      if (!subject) {
+        const hint = document.createElement("div");
+        hint.className = "empty-state";
+        hint.style.padding = "5px 0";
+        hint.innerHTML = "Crie uma matéria para começar.";
+        row.appendChild(hint);
+        return;
+      }
+
+      subject.folders.forEach(folder => {
+        const pill = document.createElement("button");
+        pill.className = "folder-pill" + (folder.id === selectedFolderId ? " active" : "");
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        const label = document.createElement("span");
+        label.textContent = folder.name + " (" + folder.cards.length + ")";
+        pill.appendChild(dot);
+        pill.appendChild(label);
+
+        pill.addEventListener("click", () => {
+          selectedFolderId = folder.id;
+          resetStudyForCurrentFolder();
+          renderAll();
+        });
+
+        row.appendChild(pill);
+      });
+
+      const addPill = document.createElement("button");
+      addPill.className = "folder-pill folder-pill-add";
+      addPill.innerHTML = "＋ Nova pasta";
+      addPill.addEventListener("click", () => {
+        const name = prompt("Nome da nova pasta (ex.: HAS, Antidepressivos):");
+        if (!name) return;
+        const folderId = generateId("fold");
+        subject.folders.push({
+          id: folderId,
+          name: name.trim(),
+          cards: [],
+        });
+        selectedFolderId = folderId;
+        saveData();
+        resetStudyForCurrentFolder();
+        renderAll();
+      });
+      row.appendChild(addPill);
+    }
+
+    function renderBreadcrumbsAndStats() {
+      const subject = getCurrentSubject();
+      const folder = getCurrentFolder();
+
+      const breadcrumbSubject = document.getElementById("breadcrumbSubject");
+      const breadcrumbFolder = document.getElementById("breadcrumbFolder");
+      const mainTitle = document.getElementById("mainTitle");
+      const mainSubtitle = document.getElementById("mainSubtitle");
+      const pillStats = document.getElementById("pillStats");
+
+      const totalSubjects = appData.subjects.length;
+      const totalFolders = appData.subjects.reduce((sum, s) => sum + s.folders.length, 0);
+      const totalCards = appData.subjects.reduce(
+        (sum, s) => sum + s.folders.reduce((fsum, f) => fsum + f.cards.length, 0),
+        0
+      );
+
+      pillStats.textContent = totalSubjects + " matérias · " + totalFolders + " pastas · " + totalCards + " cards";
+
+      if (!subject) {
+        breadcrumbSubject.textContent = "Sem matéria";
+        breadcrumbFolder.textContent = "Sem pasta";
+        mainTitle.textContent = "Crie sua primeira matéria";
+        mainSubtitle.textContent = "Use o botão “Matéria” à esquerda para começar a organizar seus estudos.";
+        return;
+      }
+
+      breadcrumbSubject.textContent = subject.name;
+      if (!folder) {
+        breadcrumbFolder.textContent = "Sem pasta";
+        mainTitle.textContent = subject.name;
+        mainSubtitle.textContent = "Crie uma pasta (ex.: HAS) para organizar seus cards.";
+      } else {
+        breadcrumbFolder.textContent = folder.name;
+        mainTitle.textContent = folder.name + " · " + subject.name;
+        mainSubtitle.textContent = "Crie flashcards e treine este tema em modo estudo.";
+      }
+    }
+
+    function renderCardsGrid() {
+      const grid = document.getElementById("cardsGrid");
+      const subtitle = document.getElementById("cardsPanelSubtitle");
+      grid.innerHTML = "";
+
+      const folder = getCurrentFolder();
+      if (!folder) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = "Nenhuma pasta selecionada.<span>Crie ou selecione uma pasta para começar.</span>";
+        grid.appendChild(empty);
+        subtitle.textContent = "Selecione uma pasta para ver e criar cards.";
+        return;
+      }
+
+      if (folder.cards.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = "Nenhum card na pasta \"" + folder.name + "\".<span>Clique em “Novo card” para criar o primeiro.</span>";
+        grid.appendChild(empty);
+        subtitle.textContent = "Crie cards nessa pasta para estudar " + folder.name + ".";
+        return;
+      }
+
+      subtitle.textContent = "Cards na pasta \"" + folder.name + "\".";
+
+      folder.cards
+        .slice()
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .forEach(card => {
+          const mini = document.createElement("div");
+          mini.className = "flashcard-mini";
+
+          const title = document.createElement("div");
+          title.className = "flashcard-mini-title";
+          title.textContent = card.front.slice(0, 80) + (card.front.length > 80 ? "…" : "");
+
+          const text = document.createElement("div");
+          text.className = "flashcard-mini-text";
+          text.textContent = card.back.slice(0, 120) + (card.back.length > 120 ? "…" : "");
+
+          const footer = document.createElement("div");
+          footer.className = "flashcard-mini-footer";
+
+          const tag = document.createElement("div");
+          tag.className = "flashcard-mini-tag";
+          tag.textContent = (card.timesReviewed || 0) + " rev";
+
+          const actions = document.createElement("div");
+          actions.className = "flashcard-mini-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "icon-btn";
+          editBtn.title = "Editar";
+          editBtn.textContent = "✎";
+          editBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            openCardModal("edit", card);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "icon-btn";
+          delBtn.title = "Excluir";
+          delBtn.textContent = "🗑";
+          delBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            if (confirm("Excluir este card?")) {
+              const idx = folder.cards.findIndex(c => c.id === card.id);
+              if (idx >= 0) {
+                folder.cards.splice(idx, 1);
+                saveData();
+                resetStudyForCurrentFolder();
+                renderAll();
+              }
+            }
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          footer.appendChild(tag);
+          footer.appendChild(actions);
+
+          mini.appendChild(title);
+          mini.appendChild(text);
+          mini.appendChild(footer);
+
+          mini.addEventListener("click", () => {
+            // Estudar esse card específico
+            const index = folder.cards.findIndex(c => c.id === card.id);
+            if (index >= 0) {
+              studyOrder = folder.cards.map(c => c.id);
+              studyIndex = index;
+              studyFlipped = false;
+              updateStudyCard();
+            }
+          });
+
+          grid.appendChild(mini);
+        });
+    }
+
+    function resetStudyForCurrentFolder() {
+      const folder = getCurrentFolder();
+      if (!folder || folder.cards.length === 0) {
+        studyOrder = [];
+        studyIndex = 0;
+        studyFlipped = false;
+      } else {
+        studyOrder = folder.cards.map(c => c.id);
+        studyIndex = 0;
+        studyFlipped = false;
+      }
+      updateStudyCard();
+    }
+
+    function updateStudyCard() {
+      const folder = getCurrentFolder();
+
+      const cardElement = document.getElementById("studyCard");
+      const frontText = document.getElementById("studyFrontText");
+      const backText = document.getElementById("studyBackText");
+      const frontImgWrap = document.getElementById("studyFrontImage");
+      const backImgWrap = document.getElementById("studyBackImage");
+      const frontImg = frontImgWrap.querySelector("img");
+      const backImg = backImgWrap.querySelector("img");
+      const counter = document.getElementById("studyCounter");
+      const folderName = document.getElementById("studyFolderName");
+      const stats = document.getElementById("studyStats");
+      const meta = document.getElementById("studyMeta");
+      const subtitle = document.getElementById("studyPanelSubtitle");
+
+      cardElement.classList.toggle("flipped", studyFlipped);
+
+      if (!folder || folder.cards.length === 0 || studyOrder.length === 0) {
+        frontText.textContent = "Nenhum card disponível.";
+        backText.textContent = "Crie alguns cards para começar.";
+        frontImgWrap.style.display = "none";
+        backImgWrap.style.display = "none";
+        counter.textContent = "0 / 0";
+        folderName.textContent = "Selecione uma pasta";
+        stats.textContent = "Revisto 0x · Lembrado 0x";
+        meta.textContent = "Comece escolhendo uma pasta com cards para estudar.";
+        subtitle.textContent = "Crie cards e selecione a pasta para entrar em modo estudo.";
+        return;
+      }
+
+      const currentCardId = studyOrder[studyIndex] || studyOrder[0];
+      const currentCard = folder.cards.find(c => c.id === currentCardId);
+      if (!currentCard) {
+        frontText.textContent = "Erro ao carregar card.";
+        backText.textContent = "Tente recarregar a página.";
+        return;
+      }
+
+      frontText.textContent = currentCard.front || "(sem texto na frente)";
+      backText.textContent = currentCard.back || "(sem texto no verso)";
+
+      if (currentCard.image) {
+        frontImgWrap.style.display = "block";
+        backImgWrap.style.display = "block";
+        frontImg.src = currentCard.image;
+        backImg.src = currentCard.image;
+      } else {
+        frontImgWrap.style.display = "none";
+        backImgWrap.style.display = "none";
+      }
+
+      const indexDisplay = studyOrder.indexOf(currentCard.id) + 1;
+      const total = studyOrder.length;
+
+      counter.textContent = indexDisplay + " / " + total;
+      folderName.textContent = folder.name;
+      stats.textContent =
+        "Revisto " +
+        (currentCard.timesReviewed || 0) +
+        "x · Lembrado " +
+        (currentCard.timesRemembered || 0) +
+        "x";
+      meta.textContent = "Clique em “Flip / Virar” para ver a resposta. Depois marque se lembrou ou não.";
+      subtitle.textContent = "Revise um card por vez com flip 3D.";
+    }
+
+    // ------------------ Modal de card -----------------------
+
+    function openCardModal(mode, card = null) {
+      const backdrop = document.getElementById("modalBackdrop");
+      const title = document.getElementById("modalTitle");
+      const subtitle = document.getElementById("modalSubtitle");
+      const frontInput = document.getElementById("cardFront");
+      const backInput = document.getElementById("cardBack");
+      const fileInput = document.getElementById("cardImage");
+
+      fileInput.value = "";
+
+      const folder = getCurrentFolder();
+      if (!folder) {
+        alert("Selecione ou crie uma pasta antes de criar cards.");
+        return;
+      }
+
+      if (mode === "edit" && card) {
+        editingCard = {
+          subjectId: selectedSubjectId,
+          folderId: selectedFolderId,
+          cardId: card.id,
+          image: card.image || null,
+        };
+        title.textContent = "Editar flashcard";
+        subtitle.textContent = "Altere o conteúdo da frente/verso ou a imagem do card.";
+        frontInput.value = card.front || "";
+        backInput.value = card.back || "";
+      } else {
+        editingCard = {
+          subjectId: selectedSubjectId,
+          folderId: selectedFolderId,
+          cardId: null,
+          image: null,
+        };
+        title.textContent = "Novo flashcard";
+        subtitle.textContent = "Defina a pergunta (frente), resposta (verso) e, se quiser, uma imagem.";
+        frontInput.value = "";
+        backInput.value = "";
+      }
+
+      backdrop.classList.add("active");
+    }
+
+    function closeCardModal() {
+      const backdrop = document.getElementById("modalBackdrop");
+      backdrop.classList.remove("active");
+      editingCard = null;
+    }
+
+    function handleSaveCard() {
+      const frontInput = document.getElementById("cardFront");
+      const backInput = document.getElementById("cardBack");
+      const fileInput = document.getElementById("cardImage");
+
+      const front = frontInput.value.trim();
+      const back = backInput.value.trim();
+
+      if (!front || !back) {
+        alert("Preencha pelo menos frente e verso do card.");
+        return;
+      }
+
+      const folder = getCurrentFolder();
+      if (!folder || !editingCard) {
+        alert("Nenhuma pasta selecionada.");
+        return;
+      }
+
+      const file = fileInput.files[0];
+
+      const onSave = (imageDataUrl) => {
+        if (editingCard.cardId) {
+          const idx = folder.cards.findIndex(c => c.id === editingCard.cardId);
+          if (idx >= 0) {
+            folder.cards[idx].front = front;
+            folder.cards[idx].back = back;
+            if (imageDataUrl !== undefined) {
+              folder.cards[idx].image = imageDataUrl;
+            }
+          }
+        } else {
+          const now = Date.now();
+          folder.cards.push({
+            id: generateId("card"),
+            front,
+            back,
+            image: imageDataUrl || null,
+            createdAt: now,
+            timesReviewed: 0,
+            timesRemembered: 0,
+          });
+        }
+
+        saveData();
+        closeCardModal();
+        resetStudyForCurrentFolder();
+        renderAll();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          onSave(e.target.result);
+        };
+        reader.onerror = function () {
+          alert("Erro ao ler a imagem.");
+          onSave(editingCard.image || null);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        onSave(editingCard.image || null);
+      }
+    }
+
+    // ------------------ Estudo -----------------------------
+
+    function flipStudyCard() {
+      studyFlipped = !studyFlipped;
+      updateStudyCard();
+    }
+
+    function nextStudyCard() {
+      const folder = getCurrentFolder();
+      if (!folder || studyOrder.length === 0) return;
+      studyIndex = (studyIndex + 1) % studyOrder.length;
+      studyFlipped = false;
+      updateStudyCard();
+    }
+
+    function handleRemember(remembered) {
+      const folder = getCurrentFolder();
+      if (!folder || studyOrder.length === 0) return;
+
+      const currentId = studyOrder[studyIndex];
+      const card = folder.cards.find(c => c.id === currentId);
+      if (!card) return;
+
+      card.timesReviewed = (card.timesReviewed || 0) + 1;
+      if (remembered) {
+        card.timesRemembered = (card.timesRemembered || 0) + 1;
+      }
+
+      saveData();
+      nextStudyCard();
+    }
+
+    function shuffleStudyOrder() {
+      const folder = getCurrentFolder();
+      if (!folder || folder.cards.length === 0) {
+        alert("Nenhuma pasta com cards selecionada.");
+        return;
+      }
+      studyOrder = folder.cards.map(c => c.id);
+      for (let i = studyOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [studyOrder[i], studyOrder[j]] = [studyOrder[j], studyOrder[i]];
+      }
+      studyIndex = 0;
+      studyFlipped = false;
+      updateStudyCard();
+    }
+
+    // ------------------ Matérias ---------------------------
+
+    function addSubject() {
+      const name = prompt("Nome da matéria (ex.: Farmacologia, Psiquiatria):");
+      if (!name) return;
+      const subjectId = generateId("subj");
+      appData.subjects.push({
+        id: subjectId,
+        name: name.trim(),
+        folders: [],
+      });
+      selectedSubjectId = subjectId;
+      selectedFolderId = null;
+      saveData();
+      renderAll();
+    }
+
+    function renameSubject() {
+      const subject = getCurrentSubject();
+      if (!subject) {
+        alert("Selecione uma matéria para renomear.");
+        return;
+      }
+      const name = prompt("Novo nome da matéria:", subject.name);
+      if (!name) return;
+      subject.name = name.trim();
+      saveData();
+      renderAll();
+    }
+
+    function deleteSubject() {
+      const subject = getCurrentSubject();
+      if (!subject) {
+        alert("Selecione uma matéria para excluir.");
+        return;
+      }
+      if (!confirm("Excluir a matéria \"" + subject.name + "\" com todas as pastas e cards?")) return;
+      appData.subjects = appData.subjects.filter(s => s.id !== subject.id);
+
+      if (appData.subjects.length > 0) {
+        selectedSubjectId = appData.subjects[0].id;
+        const firstFolder = appData.subjects[0].folders[0];
+        selectedFolderId = firstFolder ? firstFolder.id : null;
+      } else {
+        selectedSubjectId = null;
+        selectedFolderId = null;
+      }
+
+      saveData();
+      resetStudyForCurrentFolder();
+      renderAll();
+    }
+
+    // ------------------ Eventos & inicialização ------------
+
+    function attachEvents() {
+      document.getElementById("btnAddSubject").addEventListener("click", addSubject);
+      document.getElementById("btnRenameSubject").addEventListener("click", renameSubject);
+      document.getElementById("btnDeleteSubject").addEventListener("click", deleteSubject);
+
+      document.getElementById("btnNewCard").addEventListener("click", () => openCardModal("new"));
+
+      document.getElementById("btnFlipCard").addEventListener("click", flipStudyCard);
+      document.getElementById("btnRemember").addEventListener("click", () => handleRemember(true));
+      document.getElementById("btnDontRemember").addEventListener("click", () => handleRemember(false));
+      document.getElementById("btnShuffleCards").addEventListener("click", shuffleStudyOrder);
+
+      const backdrop = document.getElementById("modalBackdrop");
+      const closeBtn = document.getElementById("modalCloseBtn");
+      const cancelBtn = document.getElementById("modalCancelBtn");
+      const saveBtn = document.getElementById("modalSaveBtn");
+
+      closeBtn.addEventListener("click", closeCardModal);
+      cancelBtn.addEventListener("click", closeCardModal);
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) {
+          closeCardModal();
+        }
+      });
+      saveBtn.addEventListener("click", handleSaveCard);
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeCardModal();
+        }
+      });
+    }
+
+    function renderAll() {
+      renderSubjects();
+      renderFoldersRow();
+      renderBreadcrumbsAndStats();
+      renderCardsGrid();
+      updateStudyCard();
+    }
+
+    function init() {
+      loadData();
+      if (!selectedSubjectId && appData.subjects.length > 0) {
+        selectedSubjectId = appData.subjects[0].id;
+        const firstFolder = appData.subjects[0].folders[0];
+        selectedFolderId = firstFolder ? firstFolder.id : null;
+      }
+      attachEvents();
+      resetStudyForCurrentFolder();
+      renderAll();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
